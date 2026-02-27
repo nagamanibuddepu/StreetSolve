@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreetSolve – AI-Powered Community Governance</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  :root {
+    --saffron: #FF6B2B;
+    --saffron-light: #FF8C57;
+    --saffron-dark: #D94F0F;
+    --green: #0A7B3E;
+    --green-light: #12A855;
+    --green-pale: #E8F5EE;
+    --blue: #1A4FBE;
+    --blue-light: #3D72E8;
+    --navy: #0D1B3E;
+    --cream: #FFF9F3;
+    --sand: #F5ECD7;
+    --white: #FFFFFF;
+    --gray-100: #F8F7F5;
+    --gray-200: #EAE8E4;
+    --gray-400: #9A9590;
+    --gray-600: #5C5751;
+    --gray-900: #1A1714;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 20px rgba(0,0,0,0.12);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.16);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--cream);
+    color: var(--gray-900);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  #root { min-height: 100vh; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--gray-100); }
+  ::-webkit-scrollbar-thumb { background: var(--saffron); border-radius: 3px; }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes ripple { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(4); opacity: 0; } }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 20px rgba(255,107,43,0.3); } 50% { box-shadow: 0 0 40px rgba(255,107,43,0.6); } }
+  @keyframes float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+  @keyframes recording { 0%,100% { transform: scale(1); background: #ef4444; } 50% { transform: scale(1.1); background: #dc2626; } }
+
+  .fade-in { animation: fadeIn 0.4s ease forwards; }
+  .slide-in { animation: slideIn 0.35s ease forwards; }
+
+  /* Layout */
+  .app-container { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* NAV */
+  .navbar {
+    background: var(--navy);
+    padding: 0 24px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .nav-logo {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .nav-title { color: var(--white); font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+  .nav-subtitle { color: var(--saffron); font-size: 10px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+
+  .nav-actions { display: flex; align-items: center; gap: 12px; }
+  
+  .nav-btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  
+  .nav-btn-ghost { background: transparent; color: var(--white); border: 1.5px solid rgba(255,255,255,0.3); }
+  .nav-btn-ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.6); }
+  .nav-btn-primary { background: var(--saffron); color: white; }
+  .nav-btn-primary:hover { background: var(--saffron-light); transform: translateY(-1px); }
+
+  .nav-user-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.1);
+    padding: 6px 12px;
+    border-radius: 50px;
+    cursor: pointer;
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.2s;
+  }
+  .nav-user-chip:hover { background: rgba(255,255,255,0.18); }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: white;
+  }
+
+  /* BOTTOM NAV (mobile) */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--navy);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0 12px;
+    z-index: 100;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+  }
+
+  .bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: rgba(255,255,255,0.5);
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 10px;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    font-family: 'Sora', sans-serif;
+  }
+  .bottom-nav-item.active { color: var(--saffron); }
+  .bottom-nav-item .icon { font-size: 20px; }
+
+  /* MAIN CONTENT */
+  .main-content { flex: 1; padding: 24px 24px 90px; max-width: 900px; margin: 0 auto; width: 100%; }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-200);
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .card:hover { box-shadow: var(--shadow-md); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #1a3a6e 60%, var(--navy) 100%);
+    border-radius: var(--radius);
+    padding: 40px 32px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(255,107,43,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,107,43,0.2);
+    border: 1px solid rgba(255,107,43,0.4);
+    color: var(--saffron-light);
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 { font-size: 28px; font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
+  .hero p { font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.6; margin-bottom: 24px; }
+
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary { background: var(--saffron); color: white; }
+  .btn-primary:hover { background: var(--saffron-light); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(255,107,43,0.4); }
+
+  .btn-secondary { background: rgba(255,255,255,0.12); color: white; border: 1.5px solid rgba(255,255,255,0.25); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover { background: var(--green-light); transform: translateY(-2px); }
+
+  .btn-outline { background: transparent; color: var(--saffron); border: 1.5px solid var(--saffron); }
+  .btn-outline:hover { background: var(--saffron); color: white; }
+
+  .btn-ghost { background: var(--gray-100); color: var(--gray-600); }
+  .btn-ghost:hover { background: var(--gray-200); }
+
+  .btn-danger { background: #ef4444; color: white; }
+  .btn-sm { padding: 7px 14px; font-size: 12px; border-radius: 8px; }
+  .btn-lg { padding: 16px 28px; font-size: 16px; border-radius: 12px; }
+  .btn-full { width: 100%; justify-content: center; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+  /* STATS ROW */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .stat-number { font-size: 28px; font-weight: 800; color: var(--saffron); }
+  .stat-label { font-size: 11px; color: var(--gray-400); font-weight: 500; margin-top: 2px; }
+
+  /* ISSUE CARD */
+  .issue-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 18px;
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .issue-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+  .issue-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+  .issue-title { font-size: 15px; font-weight: 600; color: var(--gray-900); line-height: 1.4; }
+  
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-reported { background: #FEF3C7; color: #92400E; }
+  .badge-accepted { background: #DBEAFE; color: #1E40AF; }
+  .badge-inprogress { background: #EDE9FE; color: #5B21B6; }
+  .badge-completed { background: var(--green-pale); color: var(--green); }
+  .badge-verified { background: #D1FAE5; color: #065F46; }
+  .badge-reopened { background: #FEE2E2; color: #991B1B; }
+
+  .badge-roads { background: #FEF9C3; color: #713F12; }
+  .badge-sanitation { background: #FCE7F3; color: #9D174D; }
+  .badge-water { background: #DBEAFE; color: #1E40AF; }
+  .badge-electricity { background: #FEF3C7; color: #92400E; }
+  .badge-others { background: var(--gray-100); color: var(--gray-600); }
+
+  .issue-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .meta-tag { font-size: 11px; color: var(--gray-400); display: flex; align-items: center; gap: 3px; }
+
+  .issue-desc { font-size: 13px; color: var(--gray-600); line-height: 1.5; margin-bottom: 12px; }
+
+  .issue-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .vote-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--gray-200);
+    background: var(--gray-100);
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--gray-600);
+    transition: all 0.2s;
+  }
+  .vote-btn:hover, .vote-btn.voted { background: var(--saffron); border-color: var(--saffron); color: white; }
+
+  /* FORM */
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+  .form-label span { color: var(--saffron); margin-left: 2px; }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    color: var(--gray-900);
+    background: var(--white);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--saffron);
+    box-shadow: 0 0 0 3px rgba(255,107,43,0.1);
+  }
+  .form-textarea { resize: vertical; min-height: 100px; }
+
+  .input-group { position: relative; }
+  .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray-400); font-size: 16px; }
+  .input-group .form-input { padding-left: 42px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; background: var(--gray-100); padding: 4px; border-radius: 12px; margin-bottom: 20px; }
+  .tab {
+    flex: 1;
+    padding: 9px;
+    border-radius: 9px;
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--gray-400);
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .tab.active { background: var(--white); color: var(--saffron); box-shadow: var(--shadow-sm); }
+
+  /* VOICE BUTTON */
+  .voice-btn {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 4px 20px rgba(255,107,43,0.4);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .voice-btn:hover { transform: scale(1.05); box-shadow: 0 6px 30px rgba(255,107,43,0.5); }
+  .voice-btn.recording { animation: recording 1s ease-in-out infinite; }
+  .voice-btn.recording::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.5);
+    animation: ripple 1.5s linear infinite;
+  }
+
+  /* STATUS STEPS */
+  .status-steps { display: flex; gap: 0; overflow-x: auto; padding: 4px 0; }
+  .status-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 60px;
+    position: relative;
+  }
+  .status-step::before {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--gray-200);
+  }
+  .status-step:last-child::before { display: none; }
+  .status-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+    border: 2px solid var(--gray-200);
+    background: var(--white);
+    color: var(--gray-400);
+  }
+  .status-dot.done { background: var(--green); border-color: var(--green); color: white; }
+  .status-dot.active { background: var(--saffron); border-color: var(--saffron); color: white; animation: pulse 2s ease-in-out infinite; }
+  .status-label { font-size: 9px; font-weight: 500; color: var(--gray-400); text-align: center; white-space: nowrap; }
+
+  /* NOTIFICATION */
+  .notification {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    background: var(--navy);
+    color: white;
+    padding: 14px 18px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    z-index: 200;
+    animation: slideIn 0.3s ease;
+    max-width: 320px;
+    border-left: 4px solid var(--saffron);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(13,27,62,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 150;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal {
+    background: var(--white);
+    border-radius: 24px 24px 0 0;
+    padding: 24px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideIn 0.3s ease;
+  }
+
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    background: var(--gray-200);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  /* IMAGE UPLOAD */
+  .upload-zone {
+    border: 2px dashed var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--gray-100);
+  }
+  .upload-zone:hover { border-color: var(--saffron); background: rgba(255,107,43,0.03); }
+  .upload-zone.has-file { border-color: var(--green); background: var(--green-pale); }
+
+  /* CATEGORY CHIPS */
+  .category-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .category-chip {
+    padding: 8px 14px;
+    border-radius: 50px;
+    border: 1.5px solid var(--gray-200);
+    background: var(--white);
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--gray-600);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .category-chip:hover, .category-chip.selected {
+    border-color: var(--saffron);
+    background: rgba(255,107,43,0.08);
+    color: var(--saffron);
+  }
+
+  /* DASHBOARD GRID */
+  .dashboard-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+
+  .dash-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 18px;
+    border: 1px solid var(--gray-200);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dash-card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .dash-card-number { font-size: 32px; font-weight: 800; }
+  .dash-card-label { font-size: 12px; color: var(--gray-400); font-weight: 500; }
+
+  /* PROGRESS BAR */
+  .progress-bar { height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+
+  /* LANGUAGE SELECTOR */
+  .lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .lang-btn {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--gray-200);
+    background: var(--white);
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .lang-btn.selected { border-color: var(--saffron); background: rgba(255,107,43,0.08); color: var(--saffron); }
+  .lang-native { font-family: 'Noto Sans Devanagari', sans-serif; font-size: 13px; display: block; }
+
+  /* SATISFACTION */
+  .satisfaction-bar {
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--gray-200);
+    margin: 8px 0;
+  }
+  .satisfaction-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-light), var(--green));
+    border-radius: 6px;
+    transition: width 1s ease;
+  }
+
+  /* LOADING */
+  .spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid rgba(255,107,43,0.2);
+    border-top-color: var(--saffron);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  /* MAP PLACEHOLDER */
+  .map-container {
+    background: linear-gradient(135deg, #e8f4f8, #d0e8f0);
+    border-radius: var(--radius);
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--gray-200);
+  }
+
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  .map-pin {
+    position: absolute;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .map-pin:hover { transform: scale(1.2); }
+  .map-pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  /* AUTH */
+  .auth-container {
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  .auth-logo {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin: 0 auto 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    color: var(--gray-400);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gray-200);
+  }
+
+  .social-btn {
+    width: 100%;
+    padding: 12px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    background: white;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--gray-900);
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+  .social-btn:hover { background: var(--gray-100); border-color: var(--gray-400); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--gray-400);
+  }
+  .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+  .empty-state h3 { font-size: 16px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+  .empty-state p { font-size: 13px; line-height: 1.5; }
+
+  /* CHIP */
+  .role-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .role-citizen { background: #DBEAFE; color: #1E40AF; }
+  .role-volunteer { background: var(--green-pale); color: var(--green); }
+  .role-ngo { background: #EDE9FE; color: #5B21B6; }
+  .role-government { background: #FEF3C7; color: #92400E; }
+
+  /* FEEDBACK MODAL */
+  .feedback-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--gray-200);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .feedback-option.yes:hover, .feedback-option.yes.selected { border-color: var(--green); background: var(--green-pale); color: var(--green); }
+  .feedback-option.no:hover, .feedback-option.no.selected { border-color: #ef4444; background: #FEF2F2; color: #dc2626; }
+
+  /* Page sections */
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title .count {
+    background: var(--saffron);
+    color: white;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+
+  /* FILTER ROW */
+  .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px; }
+  .filter-btn {
+    white-space: nowrap;
+    padding: 7px 14px;
+    border-radius: 50px;
+    border: 1.5px solid var(--gray-200);
+    background: var(--white);
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--gray-600);
+    transition: all 0.2s;
+  }
+  .filter-btn.active { border-color: var(--saffron); background: var(--saffron); color: white; }
+
+  /* COMMENT */
+  .comment {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .comment:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .comment-content { flex: 1; }
+  .comment-author { font-size: 12px; font-weight: 600; color: var(--gray-900); margin-bottom: 3px; }
+  .comment-text { font-size: 13px; color: var(--gray-600); line-height: 1.4; }
+  .comment-time { font-size: 10px; color: var(--gray-400); margin-top: 3px; }
+
+  /* ACCORDION */
+  .accordion-item {
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .accordion-header {
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    background: var(--white);
+    border: none;
+    width: 100%;
+    font-family: 'Sora', sans-serif;
+    color: var(--gray-900);
+    text-align: left;
+  }
+  .accordion-body { padding: 0 16px 16px; font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+
+  /* ONBOARDING */
+  .onboard-step {
+    text-align: center;
+    padding: 20px;
+  }
+  .onboard-icon { font-size: 60px; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+  .onboard-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .onboard-desc { font-size: 14px; color: var(--gray-600); line-height: 1.6; }
+
+  /* RESPONSIVE */
+  @media (max-width: 480px) {
+    .main-content { padding: 16px 16px 90px; }
+    .hero { padding: 28px 20px; }
+    .hero h1 { font-size: 22px; }
+    .stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-number { font-size: 22px; }
+    .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ─── MOCK DATABASE ───────────────────────────────────────────────────────────
+const INITIAL_ISSUES = [
+  {
+    id: 1,
+    title: "Large pothole on MG Road near bus stop",
+    description: "There is a dangerous pothole that has been causing accidents. Two wheelers have fallen. Immediate repair needed.",
+    category: "Roads",
+    department: "Roads Department",
+    status: "inprogress",
+    image: null,
+    location: { lat: 17.385, lng: 78.487, address: "MG Road, Hyderabad" },
+    votes: 24,
+    votedBy: [],
+    comments: [
+      { id: 1, author: "Ravi Kumar", text: "This is very dangerous! My scooter was damaged yesterday.", time: "2 hours ago", avatar: "R" },
+      { id: 2, author: "Sunita Devi", text: "3 accidents already this week. Please fix urgently.", time: "5 hours ago", avatar: "S" }
+    ],
+    reportedBy: "Priya Sharma",
+    reportedAt: "2024-01-15",
+    volunteer: "Green Earth NGO",
+    satisfactionScore: null,
+    feedback: { yes: 0, no: 0 },
+    mapPos: { x: 30, y: 40 }
+  },
+  {
+    id: 2,
+    title: "Garbage not collected for 5 days",
+    description: "The garbage collection truck has not come for 5 days. Garbage is overflowing and causing smell and mosquito breeding.",
+    category: "Sanitation",
+    department: "Sanitation Department",
+    status: "reported",
+    image: null,
+    location: { lat: 17.390, lng: 78.480, address: "Ameerpet, Hyderabad" },
+    votes: 31,
+    votedBy: [],
+    comments: [
+      { id: 1, author: "Mohammad Ali", text: "This needs to be fixed immediately before disease spreads.", time: "1 hour ago", avatar: "M" }
+    ],
+    reportedBy: "Lakshmi Naidu",
+    reportedAt: "2024-01-18",
+    volunteer: null,
+    satisfactionScore: null,
+    feedback: { yes: 0, no: 0 },
+    mapPos: { x: 55, y: 25 }
+  },
+  {
+    id: 3,
+    title: "Street light not working for 2 weeks",
+    description: "The street light near the school has not been working for 2 weeks. Children and women feel unsafe at night.",
+    category: "Electricity",
+    department: "Electricity Department",
+    status: "completed",
+    image: null,
+    location: { lat: 17.375, lng: 78.495, address: "Jubilee Hills, Hyderabad" },
+    votes: 18,
+    votedBy: [],
+    comments: [],
+    reportedBy: "Anand Rao",
+    reportedAt: "2024-01-10",
+    volunteer: "Youth Volunteers Hyderabad",
+    satisfactionScore: 87,
+    feedback: { yes: 7, no: 1 },
+    mapPos: { x: 70, y: 60 }
+  },
+  {
+    id: 4,
+    title: "Water pipe leaking on main road",
+    description: "Water is leaking from the main pipeline and wasting thousands of liters daily. Road is also getting damaged.",
+    category: "Water",
+    department: "Water Department",
+    status: "accepted",
+    image: null,
+    location: { lat: 17.395, lng: 78.470, address: "Begumpet, Hyderabad" },
+    votes: 42,
+    votedBy: [],
+    comments: [
+      { id: 1, author: "Rekha Singh", text: "Already informed municipality 3 times but no action.", time: "3 hours ago", avatar: "R" }
+    ],
+    reportedBy: "Kumar Reddy",
+    reportedAt: "2024-01-19",
+    volunteer: null,
+    satisfactionScore: null,
+    feedback: { yes: 0, no: 0 },
+    mapPos: { x: 20, y: 70 }
+  }
+];
+
+const CATEGORIES = [
+  { id: "Roads", label: "Roads", icon: "🛣️", dept: "Roads Department" },
+  { id: "Sanitation", label: "Sanitation", icon: "🗑️", dept: "Sanitation Department" },
+  { id: "Water", label: "Water", icon: "💧", dept: "Water Department" },
+  { id: "Electricity", label: "Electricity", icon: "⚡", dept: "Electricity Department" },
+  { id: "Others", label: "Others", icon: "📋", dept: "General" }
+];
+
+const LANGUAGES = [
+  { code: "en", label: "English", native: "English" },
+  { code: "hi", label: "Hindi", native: "हिंदी" },
+  { code: "te", label: "Telugu", native: "తెలుగు" },
+  { code: "ta", label: "Tamil", native: "தமிழ்" },
+  { code: "kn", label: "Kannada", native: "ಕನ್ನಡ" },
+  { code: "ml", label: "Malayalam", native: "മലയാളം" }
+];
+
+const STATUS_STEPS = ["reported","accepted","inprogress","completed","verified"];
+const STATUS_LABELS = { reported: "Reported", accepted: "Accepted", inprogress: "In Progress", completed: "Completed", verified: "Verified", reopened: "Reopened" };
+const STATUS_ICONS = { reported: "📋", accepted: "✅", inprogress: "🔧", completed: "🎉", verified: "⭐", reopened: "🔄" };
+
+// ─── UTILITIES ───────────────────────────────────────────────────────────────
+const getStatusBadgeClass = (s) => ({ reported:"badge-reported", accepted:"badge-accepted", inprogress:"badge-inprogress", completed:"badge-completed", verified:"badge-verified", reopened:"badge-reopened" }[s] || "badge-reported");
+const getCategoryBadgeClass = (c) => ({ Roads:"badge-roads", Sanitation:"badge-sanitation", Water:"badge-water", Electricity:"badge-electricity", Others:"badge-others" }[c] || "badge-others");
+const getAvatarColor = (name) => { const colors = ["#FF6B2B","#0A7B3E","#1A4FBE","#7C3AED","#DC2626","#D97706"]; return colors[(name || "U").charCodeAt(0) % colors.length]; };
+const formatDate = (d) => new Date(d).toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
+const getStatusIndex = (s) => STATUS_STEPS.indexOf(s);
+
+// ─── NOTIFICATION COMPONENT ──────────────────────────────────────────────────
+function Toast({ message, onClose }) {
+  useEffect(() => { const t = setTimeout(onClose, 3500); return () => clearTimeout(t); }, [onClose]);
+  return (
+    <div className="notification">
+      <span style={{fontSize:20}}>🔔</span>
+      <span>{message}</span>
+    </div>
+  );
+}
+
+// ─── NAVBAR ──────────────────────────────────────────────────────────────────
+function Navbar({ user, onLogin, onLogout, onNav }) {
+  return (
+    <nav className="navbar">
+      <div className="nav-brand" onClick={() => onNav("home")}>
+        <div className="nav-logo">🏛️</div>
+        <div>
+          <div className="nav-title">StreetSolve</div>
+          <div className="nav-subtitle">Community Governance</div>
+        </div>
+      </div>
+      <div className="nav-actions">
+        {user ? (
+          <div className="nav-user-chip" onClick={onLogout}>
+            <div className="avatar" style={{background: getAvatarColor(user.name)}}>{user.name[0].toUpperCase()}</div>
+            <span>{user.name.split(" ")[0]}</span>
+          </div>
+        ) : (
+          <>
+            <button className="nav-btn nav-btn-ghost" onClick={() => onNav("login")}>Login</button>
+            <button className="nav-btn nav-btn-primary" onClick={() => onNav("register")}>Register</button>
+          </>
+        )}
+      </div>
+    </nav>
+  );
+}
+
+// ─── BOTTOM NAV ──────────────────────────────────────────────────────────────
+function BottomNav({ page, onNav, user }) {
+  const items = [
+    { id: "home", icon: "🏠", label: "Home" },
+    { id: "issues", icon: "📋", label: "Issues" },
+    { id: "report", icon: "➕", label: "Report" },
+    { id: "map", icon: "🗺️", label: "Map" },
+    { id: user?.role === "government" ? "govdashboard" : user?.role === "volunteer" ? "voldashboard" : "dashboard", icon: "👤", label: "Profile" }
+  ];
+  return (
+    <nav className="bottom-nav">
+      {items.map(item => (
+        <button key={item.id} className={`bottom-nav-item ${page === item.id ? "active" : ""}`} onClick={() => onNav(item.id)}>
+          <span className="icon">{item.icon}</span>
+          <span>{item.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+// ─── HOME PAGE ───────────────────────────────────────────────────────────────
+function HomePage({ user, issues, onNav, onShowFeedback }) {
+  const completed = issues.filter(i => i.status === "completed" || i.status === "verified").length;
+  const active = issues.filter(i => !["completed","verified"].includes(i.status)).length;
+  const totalVotes = issues.reduce((s,i) => s + i.votes, 0);
+
+  return (
+    <div className="fade-in">
+      {/* Hero */}
+      <div className="hero">
+        <div className="hero-badge">🇮🇳 AI-Powered Civic Platform</div>
+        <h1>Your Voice,<br/>Your Community 🏘️</h1>
+        <p>Report civic issues with voice or text in your language. Connect with volunteers and government to get things fixed.</p>
+        <div className="hero-actions">
+          <button className="btn btn-primary btn-lg" onClick={() => onNav("report")}>
+            📢 Report Issue
+          </button>
+          <button className="btn btn-secondary" onClick={() => onNav("issues")}>
+            👀 View Issues
+          </button>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="stats-row">
+        <div className="stat-card">
+          <div className="stat-number">{issues.length}</div>
+          <div className="stat-label">Total Issues</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-number" style={{color:"var(--green)"}}>{completed}</div>
+          <div className="stat-label">Resolved</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-number" style={{color:"var(--blue)"}}>{totalVotes}</div>
+          <div className="stat-label">Votes Cast</div>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="section-title">⚡ Quick Actions</div>
+      <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:24}}>
+        {[
+          { icon:"🎤", label:"Voice Report", desc:"Report in your language", color:"#FF6B2B", page:"report" },
+          { icon:"🗺️", label:"View Map", desc:"See issues near you", color:"#1A4FBE", page:"map" },
+          { icon:"📋", label:"All Issues", desc:"Browse & vote on issues", color:"#0A7B3E", page:"issues" },
+          { icon:"🤝", label:"Volunteer", desc:"Help resolve issues", color:"#7C3AED", page:"voldashboard" }
+        ].map(a => (
+          <div key={a.label} className="card" style={{cursor:"pointer", borderLeft:`4px solid ${a.color}`}} onClick={() => onNav(a.page)}>
+            <div style={{fontSize:28, marginBottom:6}}>{a.icon}</div>
+            <div style={{fontWeight:700, fontSize:14}}>{a.label}</div>
+            <div style={{fontSize:12, color:"var(--gray-400)", marginTop:2}}>{a.desc}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Recent Issues */}
+      <div className="section-title">
+        🔥 Active Issues
+        <span className="count">{active}</span>
+      </div>
+      {issues.filter(i => i.status !== "verified").slice(0,3).map(issue => (
+        <IssueCard key={issue.id} issue={issue} onNav={onNav} compact onShowFeedback={onShowFeedback} />
+      ))}
+      <button className="btn btn-outline btn-full" style={{marginTop:4}} onClick={() => onNav("issues")}>
+        View All Issues →
+      </button>
+
+      {/* How it works */}
+      <div style={{marginTop:28}}>
+        <div className="section-title">💡 How StreetSolve Works</div>
+        <div className="card">
+          {[
+            { n:"1", icon:"📢", title:"Citizen Reports Issue", desc:"Use voice, text, or photo in any language" },
+            { n:"2", icon:"🤖", title:"AI Classifies & Routes", desc:"Automatically sent to the right department" },
+            { n:"3", icon:"🤝", title:"Volunteer Takes Action", desc:"Volunteers and NGOs resolve the issue" },
+            { n:"4", icon:"⭐", title:"Community Verifies", desc:"Nearby citizens confirm resolution" }
+          ].map((step, i) => (
+            <div key={i} style={{display:"flex", gap:14, marginBottom: i<3 ? 16 : 0}}>
+              <div style={{width:36, height:36, borderRadius:"50%", background:"var(--saffron)", display:"flex", alignItems:"center", justifyContent:"center", color:"white", fontWeight:700, fontSize:14, flexShrink:0}}>{step.n}</div>
+              <div>
+                <div style={{fontWeight:600, fontSize:14}}>{step.icon} {step.title}</div>
+                <div style={{fontSize:12, color:"var(--gray-400)", marginTop:2}}>{step.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── ISSUE CARD ──────────────────────────────────────────────────────────────
+function IssueCard({ issue, onNav, compact, currentUser, onVote, onShowFeedback }) {
+  const hasVoted = currentUser && issue.votedBy.includes(currentUser.id);
+  const statusIdx = getStatusIndex(issue.status);
+
+  return (
+    <div className="issue-card" onClick={() => onNav("issue-" + issue.id)}>
+      <div className="issue-header">
+        <div className="issue-title">{issue.title}</div>
+        <span className={`badge ${getStatusBadgeClass(issue.status)}`}>{STATUS_ICONS[issue.status]} {STATUS_LABELS[issue.status]}</span>
+      </div>
+      <div className="issue-meta">
+        <span className={`badge ${getCategoryBadgeClass(issue.category)}`}>{issue.category}</span>
+        <span className="meta-tag">📍 {issue.location.address}</span>
+        <span className="meta-tag">🗓️ {formatDate(issue.reportedAt)}</span>
+      </div>
+      {!compact && (
+        <div className="issue-desc">{issue.description}</div>
+      )}
+      <div className="issue-actions" onClick={e => e.stopPropagation()}>
+        <button className={`vote-btn ${hasVoted ? "voted" : ""}`} onClick={() => onVote && onVote(issue.id)}>
+          👍 {issue.votes}
+        </button>
+        <button className="vote-btn">
+          💬 {issue.comments.length}
+        </button>
+        {issue.status === "completed" && !issue.satisfactionScore && (
+          <button className="btn btn-sm btn-green" onClick={() => onShowFeedback && onShowFeedback(issue.id)}>
+            ⭐ Give Feedback
+          </button>
+        )}
+        {issue.satisfactionScore && (
+          <span style={{fontSize:12, color:"var(--green)", fontWeight:600}}>✅ {issue.satisfactionScore}% Satisfied</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── ISSUES FORUM ────────────────────────────────────────────────────────────
+function IssuesForum({ issues, currentUser, onVote, onNav, onShowFeedback }) {
+  const [filter, setFilter] = useState("all");
+  const [catFilter, setCatFilter] = useState("all");
+  const [search, setSearch] = useState("");
+
+  const filtered = issues.filter(i => {
+    if (filter !== "all" && i.status !== filter) return false;
+    if (catFilter !== "all" && i.category !== catFilter) return false;
+    if (search && !i.title.toLowerCase().includes(search.toLowerCase()) && !i.description.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  return (
+    <div className="fade-in">
+      <div className="section-title">📋 Issues Forum</div>
+
+      {/* Search */}
+      <div className="input-group" style={{marginBottom:14}}>
+        <span className="input-icon">🔍</span>
+        <input className="form-input" placeholder="Search issues..." value={search} onChange={e => setSearch(e.target.value)} />
+      </div>
+
+      {/* Status Filter */}
+      <div className="filter-row">
+        {[{v:"all",l:"All"},{v:"reported",l:"Reported"},{v:"accepted",l:"Accepted"},{v:"inprogress",l:"In Progress"},{v:"completed",l:"Completed"},{v:"reopened",l:"Reopened"}].map(f => (
+          <button key={f.v} className={`filter-btn ${filter===f.v?"active":""}`} onClick={() => setFilter(f.v)}>{f.l}</button>
+        ))}
+      </div>
+
+      {/* Category Filter */}
+      <div className="filter-row" style={{marginBottom:20}}>
+        {[{v:"all",l:"All Categories"}, ...CATEGORIES.map(c => ({v:c.id, l:c.icon+" "+c.label}))].map(f => (
+          <button key={f.v} className={`filter-btn ${catFilter===f.v?"active":""}`} onClick={() => setCatFilter(f.v)}>{f.l}</button>
+        ))}
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="empty-state">
+          <div className="emoji">🔍</div>
+          <h3>No issues found</h3>
+          <p>Try adjusting your filters or search term</p>
+        </div>
+      ) : (
+        filtered.map(issue => (
+          <IssueCard key={issue.id} issue={issue} onNav={onNav} currentUser={currentUser} onVote={onVote} onShowFeedback={onShowFeedback} />
+        ))
+      )}
+    </div>
+  );
+}
+
+// ─── ISSUE DETAIL ────────────────────────────────────────────────────────────
+function IssueDetail({ issue, currentUser, onVote, onComment, onTakeIssue, onUpdateStatus, onBack, onShowFeedback }) {
+  const [comment, setComment] = useState("");
+  const statusIdx = getStatusIndex(issue.status);
+  const hasVoted = currentUser && issue.votedBy.includes(currentUser.id);
+
+  const submit = () => {
+    if (comment.trim()) {
+      onComment(issue.id, comment);
+      setComment("");
+    }
+  };
+
+  const canUpdateStatus = currentUser && (currentUser.role === "government" || currentUser.role === "volunteer");
+  const nextStatus = STATUS_STEPS[statusIdx + 1];
+
+  return (
+    <div className="fade-in">
+      <button className="btn btn-ghost btn-sm" onClick={onBack} style={{marginBottom:16}}>← Back</button>
+
+      <div className="card" style={{marginBottom:16}}>
+        <div className="issue-header">
+          <div className="issue-title" style={{fontSize:18}}>{issue.title}</div>
+          <span className={`badge ${getStatusBadgeClass(issue.status)}`}>{STATUS_LABELS[issue.status]}</span>
+        </div>
+        <div className="issue-meta" style={{marginBottom:12}}>
+          <span className={`badge ${getCategoryBadgeClass(issue.category)}`}>{issue.category}</span>
+          <span className="meta-tag">🏢 {issue.department}</span>
+        </div>
+        <div style={{fontSize:14, color:"var(--gray-600)", lineHeight:1.6, marginBottom:16}}>{issue.description}</div>
+        <div style={{display:"flex", gap:16, flexWrap:"wrap"}}>
+          <div className="meta-tag" style={{fontSize:13}}>📍 {issue.location.address}</div>
+          <div className="meta-tag" style={{fontSize:13}}>👤 {issue.reportedBy}</div>
+          <div className="meta-tag" style={{fontSize:13}}>🗓️ {formatDate(issue.reportedAt)}</div>
+        </div>
+        {issue.volunteer && (
+          <div style={{marginTop:12, padding:"8px 12px", background:"var(--green-pale)", borderRadius:8, fontSize:13, color:"var(--green)", fontWeight:600}}>
+            🤝 Working on it: {issue.volunteer}
+          </div>
+        )}
+      </div>
+
+      {/* Status tracker */}
+      <div className="card" style={{marginBottom:16}}>
+        <div style={{fontWeight:700, fontSize:14, marginBottom:14}}>📊 Issue Progress</div>
+        <div className="status-steps">
+          {STATUS_STEPS.map((step, idx) => (
+            <div key={step} className="status-step">
+              <div className={`status-dot ${idx < statusIdx ? "done" : idx === statusIdx ? "active" : ""}`}>
+                {idx < statusIdx ? "✓" : idx + 1}
+              </div>
+              <div className="status-label">{STATUS_LABELS[step]}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Satisfaction */}
+      {(issue.status === "completed" || issue.status === "verified") && (
+        <div className="card" style={{marginBottom:16}}>
+          <div style={{fontWeight:700, fontSize:14, marginBottom:10}}>⭐ Satisfaction Score</div>
+          {issue.satisfactionScore ? (
+            <>
+              <div style={{display:"flex", justifyContent:"space-between", marginBottom:4}}>
+                <span style={{fontSize:13, color:"var(--gray-600)"}}>Community Rating</span>
+                <span style={{fontWeight:700, color: issue.satisfactionScore >= 70 ? "var(--green)" : "var(--saffron)"}}>{issue.satisfactionScore}%</span>
+              </div>
+              <div className="satisfaction-bar">
+                <div className="satisfaction-fill" style={{width: issue.satisfactionScore + "%"}}></div>
+              </div>
+              <div style={{fontSize:12, color:"var(--gray-400)", marginTop:6}}>Based on {issue.feedback.yes + issue.feedback.no} responses</div>
+            </>
+          ) : (
+            <button className="btn btn-green btn-full" onClick={() => onShowFeedback(issue.id)}>⭐ Rate Resolution</button>
+          )}
+        </div>
+      )}
+
+      {/* Actions */}
+      <div style={{display:"flex", gap:10, flexWrap:"wrap", marginBottom:16}}>
+        <button className={`btn ${hasVoted ? "btn-primary" : "btn-outline"} btn-sm`} onClick={() => onVote(issue.id)}>
+          👍 {issue.votes} Votes {hasVoted ? "(Voted)" : ""}
+        </button>
+        {currentUser?.role === "volunteer" && !issue.volunteer && (
+          <button className="btn btn-green btn-sm" onClick={() => onTakeIssue(issue.id)}>🙋 Take This Issue</button>
+        )}
+        {canUpdateStatus && nextStatus && (
+          <button className="btn btn-primary btn-sm" onClick={() => onUpdateStatus(issue.id, nextStatus)}>
+            ➡️ Mark as {STATUS_LABELS[nextStatus]}
+          </button>
+        )}
+      </div>
+
+      {/* Comments */}
+      <div className="card">
+        <div style={{fontWeight:700, fontSize:14, marginBottom:14}}>💬 Discussion ({issue.comments.length})</div>
+        {issue.comments.length === 0 && <div style={{color:"var(--gray-400)", fontSize:13, marginBottom:14}}>No comments yet. Be the first!</div>}
+        {issue.comments.map(c => (
+          <div key={c.id} className="comment">
+            <div className="avatar" style={{background: getAvatarColor(c.author), width:32, height:32, flexShrink:0, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, color:"white"}}>{c.avatar}</div>
+            <div className="comment-content">
+              <div className="comment-author">{c.author}</div>
+              <div className="comment-text">{c.text}</div>
+              <div className="comment-time">{c.time}</div>
+            </div>
+          </div>
+        ))}
+        {currentUser ? (
+          <div style={{display:"flex", gap:8, marginTop:12}}>
+            <input className="form-input" style={{flex:1}} placeholder="Add a comment..." value={comment} onChange={e => setComment(e.target.value)} onKeyPress={e => e.key === "Enter" && submit()} />
+            <button className="btn btn-primary btn-sm" onClick={submit}>Send</button>
+          </div>
+        ) : (
+          <div style={{fontSize:12, color:"var(--gray-400)", marginTop:8}}>Login to comment</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── REPORT ISSUE PAGE ───────────────────────────────────────────────────────
+function ReportPage({ currentUser, onSubmit, onNav }) {
+  const [tab, setTab] = useState("text");
+  const [form, setForm] = useState({ title:"", description:"", category:"", location:"" });
+  const [recording, setRecording] = useState(false);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const [hasImage, setHasImage] = useState(false);
+  const [lang, setLang] = useState("en");
+  const [loading, setLoading] = useState(false);
+  const [voiceText, setVoiceText] = useState("");
+  const timerRef = useRef(null);
+  const recognitionRef = useRef(null);
+
+  const LANG_MAP = { en:"en-IN", hi:"hi-IN", te:"te-IN", ta:"ta-IN", kn:"kn-IN", ml:"ml-IN" };
+
+  const startRecording = () => {
+    setRecording(true);
+    setRecordingTime(0);
+    setVoiceText("");
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recognition.lang = LANG_MAP[lang] || "en-IN";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognitionRef.current = recognition;
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        setVoiceText(transcript);
+      };
+      recognition.onerror = () => {
+        setVoiceText("(Voice not available in this browser. Please type your issue.)");
+      };
+      recognition.start();
+    } else {
+      setVoiceText("Listening... (Speak your issue in " + LANGUAGES.find(l2 => l2.code === lang)?.label + ")");
+    }
+
+    timerRef.current = setInterval(() => setRecordingTime(t => t + 1), 1000);
+  };
+
+  const stopRecording = () => {
+    setRecording(false);
+    clearInterval(timerRef.current);
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
+    if (voiceText && voiceText.length > 5 && !voiceText.startsWith("(Voice")) {
+      setForm(f => ({ ...f, description: f.description + (f.description ? " " : "") + voiceText }));
+      setVoiceText("");
+    }
+  };
+
+  // Auto-classify based on description
+  const classifyIssue = (text) => {
+    const t = text.toLowerCase();
+    if (t.includes("pothole") || t.includes("road") || t.includes("path")) return "Roads";
+    if (t.includes("garbage") || t.includes("waste") || t.includes("trash") || t.includes("sanitation")) return "Sanitation";
+    if (t.includes("water") || t.includes("pipe") || t.includes("leak")) return "Water";
+    if (t.includes("light") || t.includes("electric") || t.includes("street light")) return "Electricity";
+    return "";
+  };
+
+  const handleDescChange = (val) => {
+    setForm(f => ({ ...f, description: val, category: classifyIssue(val) || f.category }));
+  };
+
+  const handleSubmit = () => {
+    if (!form.title || !form.description || !form.category) return;
+    if (!currentUser) { onNav("login"); return; }
+    setLoading(true);
+    setTimeout(() => {
+      onSubmit(form);
+      setLoading(false);
+      setForm({ title:"", description:"", category:"", location:"" });
+      setHasImage(false);
+    }, 1200);
+  };
+
+  const isValid = form.title && form.description && form.category;
+
+  return (
+    <div className="fade-in">
+      <div className="section-title">📢 Report a Civic Issue</div>
+
+      {!currentUser && (
+        <div style={{background:"#FEF3C7", border:"1px solid #FCD34D", borderRadius:10, padding:"12px 14px", marginBottom:16, fontSize:13, color:"#92400E", fontWeight:500}}>
+          ⚠️ You need to <span style={{fontWeight:700, cursor:"pointer", textDecoration:"underline"}} onClick={() => onNav("login")}>login</span> to report an issue.
+        </div>
+      )}
+
+      {/* Language selector */}
+      <div className="card" style={{marginBottom:16}}>
+        <div style={{fontWeight:700, fontSize:14, marginBottom:10}}>🌐 Select Your Language</div>
+        <div className="lang-grid">
+          {LANGUAGES.map(l2 => (
+            <button key={l2.code} className={`lang-btn ${lang === l2.code ? "selected" : ""}`} onClick={() => setLang(l2.code)}>
+              <span className="lang-native">{l2.native}</span>
+              <span style={{fontSize:10, color:"var(--gray-400)", marginTop:2}}>{l2.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Input method tabs */}
+      <div className="tabs">
+        <button className={`tab ${tab==="text"?"active":""}`} onClick={() => setTab("text")}>✍️ Text</button>
+        <button className={`tab ${tab==="voice"?"active":""}`} onClick={() => setTab("voice")}>🎤 Voice</button>
+        <button className={`tab ${tab==="photo"?"active":""}`} onClick={() => setTab("photo")}>📷 Photo</button>
+      </div>
+
+      {tab === "text" && (
+        <div>
+          <div className="form-group">
+            <label className="form-label">Issue Title <span>*</span></label>
+            <input className="form-input" placeholder="e.g. Large pothole on main road" value={form.title} onChange={e => setForm(f => ({...f, title: e.target.value}))} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Description <span>*</span></label>
+            <textarea className="form-textarea" placeholder="Describe the issue in detail..." value={form.description} onChange={e => handleDescChange(e.target.value)} />
+            <div style={{fontSize:11, color:"var(--gray-400)", marginTop:4}}>💡 AI will auto-classify based on your description</div>
+          </div>
+        </div>
+      )}
+
+      {tab === "voice" && (
+        <div className="card" style={{textAlign:"center", padding:"32px 20px", marginBottom:16}}>
+          <div style={{fontSize:14, color:"var(--gray-600)", marginBottom:20, fontWeight:500}}>
+            Speak in {LANGUAGES.find(l2 => l2.code === lang)?.label}
+          </div>
+          <button className={`voice-btn ${recording ? "recording" : ""}`} style={{margin:"0 auto 20px"}} onClick={recording ? stopRecording : startRecording}>
+            {recording ? "⏹️" : "🎤"}
+          </button>
+          {recording && (
+            <div style={{color:"var(--saffron)", fontWeight:600, marginBottom:10}}>
+              Recording... {recordingTime}s
+            </div>
+          )}
+          {voiceText && (
+            <div style={{background:"var(--gray-100)", borderRadius:10, padding:"12px", fontSize:13, color:"var(--gray-700)", textAlign:"left", marginBottom:12, lineHeight:1.6}}>
+              <strong>Recognized:</strong> {voiceText}
+            </div>
+          )}
+          <div style={{fontSize:12, color:"var(--gray-400)"}}>
+            {recording ? "Tap to stop recording" : "Tap microphone to start"}
+          </div>
+          {!recording && form.description && (
+            <div style={{marginTop:12, fontSize:13, color:"var(--green)", fontWeight:500}}>✅ Voice captured! Fill in the title below.</div>
+          )}
+        </div>
+      )}
+
+      {tab === "photo" && (
+        <div style={{marginBottom:16}}>
+          <div className={`upload-zone ${hasImage ? "has-file" : ""}`} onClick={() => setHasImage(!hasImage)}>
+            {hasImage ? (
+              <div>
+                <div style={{fontSize:40, marginBottom:8}}>📸</div>
+                <div style={{fontWeight:600, color:"var(--green)"}}>Image Selected!</div>
+                <div style={{fontSize:12, color:"var(--gray-400)", marginTop:4}}>Click to change image</div>
+              </div>
+            ) : (
+              <div>
+                <div style={{fontSize:40, marginBottom:8}}>📷</div>
+                <div style={{fontWeight:600}}>Upload Issue Photo</div>
+                <div style={{fontSize:12, color:"var(--gray-400)", marginTop:4}}>Tap to select from camera or gallery</div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Category */}
+      <div className="card" style={{marginBottom:16}}>
+        <div style={{fontWeight:700, fontSize:14, marginBottom:12}}>🏷️ Issue Category <span style={{color:"var(--saffron)"}}>*</span></div>
+        <div className="category-chips">
+          {CATEGORIES.map(cat => (
+            <button key={cat.id} className={`category-chip ${form.category===cat.id?"selected":""}`} onClick={() => setForm(f => ({...f, category: cat.id}))}>
+              {cat.icon} {cat.label}
+            </button>
+          ))}
+        </div>
+        {form.category && (
+          <div style={{marginTop:10, fontSize:12, color:"var(--blue)", fontWeight:500}}>
+            🏢 Will be routed to: {CATEGORIES.find(c=>c.id===form.category)?.dept}
+          </div>
+        )}
+      </div>
+
+      {/* Location */}
+      <div className="card" style={{marginBottom:20}}>
+        <div style={{fontWeight:700, fontSize:14, marginBottom:10}}>📍 Location</div>
+        <div style={{display:"flex", gap:8}}>
+          <input className="form-input" style={{flex:1}} placeholder="Enter address or use GPS" value={form.location} onChange={e => setForm(f => ({...f, location: e.target.value}))} />
+          <button className="btn btn-primary btn-sm" onClick={() => setForm(f => ({...f, location:"📍 Current Location Detected"}))}>📍 GPS</button>
+        </div>
+        <div style={{fontSize:11, color:"var(--gray-400)", marginTop:6}}>Will auto-route to nearest Municipal Corporation or Gram Panchayat</div>
+      </div>
+
+      {/* Summary */}
+      {tab === "voice" && (
+        <div className="form-group">
+          <label className="form-label">Issue Title (after voice) <span>*</span></label>
+          <input className="form-input" placeholder="e.g. Broken water pipe" value={form.title} onChange={e => setForm(f => ({...f, title: e.target.value}))} />
+        </div>
+      )}
+
+      <button className="btn btn-primary btn-full btn-lg" disabled={!isValid || loading} onClick={handleSubmit}>
+        {loading ? <><div className="spinner" style={{width:18,height:18,borderWidth:2}}></div> Submitting...</> : "🚀 Submit Report"}
+      </button>
+
+      {!isValid && <div style={{textAlign:"center", fontSize:12, color:"var(--gray-400)", marginTop:8}}>Please fill in title, description, and category</div>}
+    </div>
+  );
+}
+
+// ─── MAP PAGE ────────────────────────────────────────────────────────────────
+function MapPage({ issues }) {
+  const [selected, setSelected] = useState(null);
+  const catColors = { Roads:"#F59E0B", Sanitation:"#EC4899", Water:"#3B82F6", Electricity:"#F97316", Others:"#6B7280" };
+
+  return (
+    <div className="fade-in">
+      <div className="section-title">🗺️ Issue Map</div>
+      <div style={{fontSize:13, color:"var(--gray-600)", marginBottom:12}}>View and explore civic issues in your area</div>
+
+      <div className="map-container" style={{marginBottom:16}}>
+        <div className="map-grid"></div>
+        {/* Decorative map features */}
+        <div style={{position:"absolute", top:"45%", left:"10%", right:"10%", height:3, background:"rgba(0,0,0,0.15)", borderRadius:2}}></div>
+        <div style={{position:"absolute", top:"15%", bottom:"15%", left:"45%", width:3, background:"rgba(0,0,0,0.15)", borderRadius:2}}></div>
+        <div style={{position:"absolute", top:"30%", left:"25%", right:"40%", height:2, background:"rgba(0,0,0,0.1)", borderRadius:2, transform:"rotate(15deg)"}}></div>
+
+        {issues.map(issue => (
+          <div key={issue.id} className="map-pin" style={{left: issue.mapPos.x + "%", top: issue.mapPos.y + "%"}} onClick={() => setSelected(selected?.id === issue.id ? null : issue)}>
+            <div style={{textAlign:"center", position:"relative"}}>
+              <div style={{fontSize:22}}>{CATEGORIES.find(c=>c.id===issue.category)?.icon || "📌"}</div>
+              <div className="map-pin-dot" style={{background: catColors[issue.category] || "#6B7280", margin:"0 auto", width:12, height:12}}></div>
+            </div>
+          </div>
+        ))}
+
+        {selected && (
+          <div style={{position:"absolute", bottom:12, left:12, right:12, background:"white", borderRadius:12, padding:"12px 14px", boxShadow:"var(--shadow-lg)", zIndex:10}}>
+            <div style={{display:"flex", justifyContent:"space-between", alignItems:"flex-start"}}>
+              <div>
+                <div style={{fontWeight:700, fontSize:13, marginBottom:4}}>{selected.title}</div>
+                <div style={{fontSize:12, color:"var(--gray-400)"}}>{selected.location.address}</div>
+                <div style={{marginTop:6, display:"flex", gap:6}}>
+                  <span className={`badge ${getStatusBadgeClass(selected.status)}`}>{STATUS_LABELS[selected.status]}</span>
+                  <span className={`badge ${getCategoryBadgeClass(selected.category)}`}>{selected.category}</span>
+                </div>
+              </div>
+              <button style={{background:"none", border:"none", cursor:"pointer", fontSize:18}} onClick={() => setSelected(null)}>✕</button>
+            </div>
+          </div>
+        )}
+
+        <div style={{position:"absolute", top:12, right:12, background:"white", borderRadius:10, padding:"8px 12px", boxShadow:"var(--shadow-sm)", fontSize:11}}>
+          <div style={{fontWeight:600, marginBottom:6}}>Legend</div>
+          {CATEGORIES.map(c => (
+            <div key={c.id} style={{display:"flex", alignItems:"center", gap:5, marginBottom:3, fontSize:11}}>
+              <div style={{width:10, height:10, borderRadius:"50%", background: catColors[c.id]}}></div>
+              {c.icon} {c.label}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{fontWeight:700, fontSize:14, marginBottom:10}}>📍 Issues on Map ({issues.length})</div>
+      {issues.map(issue => (
+        <div key={issue.id} className="issue-card" style={{padding:"14px 16px"}} onClick={() => setSelected(selected?.id === issue.id ? null : issue)}>
+          <div style={{display:"flex", gap:10, alignItems:"center"}}>
+            <div style={{fontSize:24}}>{CATEGORIES.find(c=>c.id===issue.category)?.icon || "📌"}</div>
+            <div style={{flex:1}}>
+              <div style={{fontWeight:600, fontSize:13}}>{issue.title}</div>
+              <div style={{fontSize:11, color:"var(--gray-400)", marginTop:2}}>📍 {issue.location.address}</div>
+            </div>
+            <span className={`badge ${getStatusBadgeClass(issue.status)}`}>{STATUS_LABELS[issue.status]}</span>
+          </div>
+        </div>
+      ))}
+
+      <div style={{background:"var(--gray-100)", borderRadius:10, padding:"12px 14px", marginTop:8, fontSize:12, color:"var(--gray-600)"}}>
+        💡 <strong>Powered by OpenStreetMap.</strong> In production, this integrates with Google Maps or OpenStreetMap API for real geo-tagging and location detection.
+      </div>
+    </div>
+  );
+}
+
+// ─── VOLUNTEER DASHBOARD ─────────────────────────────────────────────────────
+function VolunteerDashboard({ issues, currentUser, onTakeIssue, onUpdateStatus, onNav }) {
+  const myIssues = issues.filter(i => i.volunteer === (currentUser?.name || ""));
+  const available = issues.filter(i => i.status === "reported" || i.status === "accepted");
+  const completed = issues.filter(i => i.status === "completed" || i.status === "verified");
+
+  const [tab, setTab] = useState("available");
+
+  return (
+    <div className="fade-in">
+      <div style={{display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:20}}>
+        <div>
+          <div className="section-title" style={{marginBottom:2}}>🤝 Volunteer Dashboard</div>
+          <div style={{fontSize:12, color:"var(--gray-400)"}}>Welcome back, {currentUser?.name || "Volunteer"}</div>
+        </div>
+        <div style={{background:"var(--green-pale)", padding:"6px 12px", borderRadius:50, fontSize:12, fontWeight:600, color:"var(--green)"}}>
+          🏆 {myIssues.filter(i=>["completed","verified"].includes(i.status)).length} Resolved
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="dashboard-grid" style={{marginBottom:20}}>
+        <div className="dash-card">
+          <div className="dash-card-icon" style={{background:"#EDE9FE"}}>🔥</div>
+          <div className="dash-card-number" style={{color:"var(--saffron)"}}>{available.length}</div>
+          <div className="dash-card-label">Available Issues</div>
+        </div>
+        <div className="dash-card">
+          <div className="dash-card-icon" style={{background:"var(--green-pale)"}}>✅</div>
+          <div className="dash-card-number" style={{color:"var(--green)"}}>{myIssues.length}</div>
+          <div className="dash-card-label">My Issues</div>
+        </div>
+      </div>
+
+      <div className="tabs">
+        <button className={`tab ${tab==="available"?"active":""}`} onClick={() => setTab("available")}>🔥 Available</button>
+        <button className={`tab ${tab==="mine"?"active":""}`} onClick={() => setTab("mine")}>📋 My Issues</button>
+        <button className={`tab ${tab==="completed"?"active":""}`} onClick={() => setTab("completed")}>✅ Completed</button>
+      </div>
+
+      {tab === "available" && (
+        <div>
+          {available.length === 0 ? (
+            <div className="empty-state">
+              <div className="emoji">🎉</div>
+              <h3>All clear!</h3>
+              <p>No issues waiting for volunteers right now</p>
+            </div>
+          ) : available.map(issue => (
+            <div key={issue.id} className="issue-card">
+              <div className="issue-header">
+                <div className="issue-title">{issue.title}</div>
+                <span className={`badge ${getStatusBadgeClass(issue.status)}`}>{STATUS_LABELS[issue.status]}</span>
+              </div>
+              <div className="issue-meta">
+                <span className={`badge ${getCategoryBadgeClass(issue.category)}`}>{issue.category}</span>
+                <span className="meta-tag">👍 {issue.votes} votes</span>
+              </div>
+              <div style={{display:"flex", gap:8, marginTop:10}}>
+                <button className="btn btn-green btn-sm" onClick={() => onTakeIssue(issue.id)}>🙋 Take Issue</button>
+                <button className="btn btn-ghost btn-sm" onClick={() => onNav("issue-" + issue.id)}>👁️ View</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "mine" && (
+        <div>
+          {myIssues.length === 0 ? (
+            <div className="empty-state">
+              <div className="emoji">🤲</div>
+              <h3>No issues taken yet</h3>
+              <p>Go to Available tab and take an issue to help your community</p>
+            </div>
+          ) : myIssues.map(issue => (
+            <div key={issue.id} className="issue-card">
+              <div className="issue-header">
+                <div className="issue-title">{issue.title}</div>
+                <span className={`badge ${getStatusBadgeClass(issue.status)}`}>{STATUS_LABELS[issue.status]}</span>
+              </div>
+              <div style={{display:"flex", gap:8, marginTop:10}}>
+                {issue.status === "inprogress" && (
+                  <button className="btn btn-green btn-sm" onClick={() => onUpdateStatus(issue.id, "completed")}>✅ Mark Complete</button>
+                )}
+                <button className="btn btn-ghost btn-sm" onClick={() => onNav("issue-" + issue.id)}>👁️ View Details</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "completed" && (
+        <div>
+          {completed.map(issue => (
+            <div key={issue.id} className="issue-card">
+              <div className="issue-header">
+                <div className="issue-title">{issue.title}</div>
+                <span className="badge badge-completed">✅ Completed</span>
+              </div>
+              {issue.satisfactionScore && (
+                <div style={{marginTop:8}}>
+                  <div style={{fontSize:12, color:"var(--gray-400)", marginBottom:4}}>Satisfaction: {issue.satisfactionScore}%</div>
+                  <div className="satisfaction-bar">
+                    <div className="satisfaction-fill" style={{width: issue.satisfactionScore + "%"}}></div>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── GOVERNMENT DASHBOARD ────────────────────────────────────────────────────
+function GovDashboard({ issues, onUpdateStatus, onNav }) {
+  const depts = [...new Set(issues.map(i => i.department))];
+  const [selDept, setSelDept] = useState("all");
+  const [tab, setTab] = useState("pending");
+
+  const filtered = issues.filter(i => {
+    if (selDept !== "all" && i.department !== selDept) return false;
+    if (tab === "pending") return !["completed","verified"].includes(i.status);
+    return ["completed","verified"].includes(i.status);
+  });
+
+  const totalPending = issues.filter(i => !["completed","verified"].includes(i.status)).length;
+  const totalCompleted = issues.filter(i => ["completed","verified"].includes(i.status)).length;
+  const avgSatisfaction = Math.round(issues.filter(i => i.satisfactionScore).reduce((s,i) => s + i.satisfactionScore, 0) / Math.max(1, issues.filter(i => i.satisfactionScore).length));
+
+  return (
+    <div className="fade-in">
+      <div className="section-title" style={{marginBottom:4}}>🏛️ Government Dashboard</div>
+      <div style={{fontSize:12, color:"var(--gray-400)", marginBottom:20}}>Municipal Corporation – Hyderabad</div>
+
+      {/* Stats */}
+      <div style={{display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:10, marginBottom:20}}>
+        <div className="dash-card">
+          <div style={{fontSize:24}}>📋</div>
+          <div className="dash-card-number" style={{color:"var(--saffron)", fontSize:24}}>{totalPending}</div>
+          <div className="dash-card-label">Pending</div>
+        </div>
+        <div className="dash-card">
+          <div style={{fontSize:24}}>✅</div>
+          <div className="dash-card-number" style={{color:"var(--green)", fontSize:24}}>{totalCompleted}</div>
+          <div className="dash-card-label">Resolved</div>
+        </div>
+        <div className="dash-card">
+          <div style={{fontSize:24}}>⭐</div>
+          <div className="dash-card-number" style={{color:"var(--blue)", fontSize:24}}>{avgSatisfaction || "--"}%</div>
+          <div className="dash-card-label">Avg. Satisfaction</div>
+        </div>
+      </div>
+
+      {/* Department Overview */}
+      <div className="card" style={{marginBottom:16}}>
+        <div style={{fontWeight:700, fontSize:14, marginBottom:12}}>🏢 Department Overview</div>
+        {CATEGORIES.filter(c => c.id !== "Others").map(cat => {
+          const deptIssues = issues.filter(i => i.category === cat.id);
+          const deptPending = deptIssues.filter(i => !["completed","verified"].includes(i.status)).length;
+          const pct = deptIssues.length ? Math.round((deptIssues.filter(i => ["completed","verified"].includes(i.status)).length / deptIssues.length) * 100) : 0;
+          return (
+            <div key={cat.id} style={{marginBottom:12}}>
+              <div style={{display:"flex", justifyContent:"space-between", marginBottom:4, fontSize:13}}>
+                <span style={{fontWeight:600}}>{cat.icon} {cat.dept}</span>
+                <span style={{fontSize:12, color:"var(--gray-400)"}}>{deptIssues.length} total, {deptPending} pending</span>
+              </div>
+              <div className="progress-bar">
+                <div className="progress-fill" style={{width: pct + "%", background: pct > 70 ? "var(--green)" : pct > 40 ? "var(--saffron)" : "#ef4444"}}></div>
+              </div>
+              <div style={{fontSize:11, color:"var(--gray-400)", marginTop:2}}>{pct}% resolved</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Department filter */}
+      <div className="filter-row" style={{marginBottom:12}}>
+        <button className={`filter-btn ${selDept==="all"?"active":""}`} onClick={() => setSelDept("all")}>All Depts</button>
+        {depts.map(d => (
+          <button key={d} className={`filter-btn ${selDept===d?"active":""}`} onClick={() => setSelDept(d)}>{d.replace(" Department","")}</button>
+        ))}
+      </div>
+
+      <div className="tabs">
+        <button className={`tab ${tab==="pending"?"active":""}`} onClick={() => setTab("pending")}>⏳ Pending</button>
+        <button className={`tab ${tab==="completed"?"active":""}`} onClick={() => setTab("completed")}>✅ Resolved</button>
+      </div>
+
+      {filtered.map(issue => (
+        <div key={issue.id} className="issue-card">
+          <div className="issue-header">
+            <div className="issue-title">{issue.title}</div>
+            <span className={`badge ${getStatusBadgeClass(issue.status)}`}>{STATUS_LABELS[issue.status]}</span>
+          </div>
+          <div className="issue-meta">
+            <span className={`badge ${getCategoryBadgeClass(issue.category)}`}>{issue.category}</span>
+            <span className="meta-tag">📍 {issue.location.address}</span>
+            <span className="meta-tag">👍 {issue.votes}</span>
+          </div>
+          <div style={{display:"flex", gap:8, marginTop:10}}>
+            <button className="btn btn-ghost btn-sm" onClick={() => onNav("issue-" + issue.id)}>👁️ View</button>
+            {issue.status === "reported" && <button className="btn btn-primary btn-sm" onClick={() => onUpdateStatus(issue.id, "accepted")}>✓ Accept</button>}
+            {issue.status === "inprogress" && <button className="btn btn-green btn-sm" onClick={() => onUpdateStatus(issue.id, "completed")}>✅ Resolve</button>}
+            {issue.status === "completed" && <button className="btn btn-primary btn-sm" onClick={() => onUpdateStatus(issue.id, "verified")}>⭐ Verify</button>}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── CITIZEN DASHBOARD ───────────────────────────────────────────────────────
+function CitizenDashboard({ issues, currentUser, onNav }) {
+  const myIssues = issues.filter(i => i.reportedBy === currentUser?.name);
+  const voted = issues.filter(i => currentUser && i.votedBy.includes(currentUser?.id));
+
+  return (
+    <div className="fade-in">
+      <div style={{display:"flex", gap:14, alignItems:"center", marginBottom:20}}>
+        <div className="avatar" style={{width:56, height:56, background: getAvatarColor(currentUser?.name || "U"), borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:22, fontWeight:700, color:"white", flexShrink:0}}>
+          {(currentUser?.name || "U")[0].toUpperCase()}
+        </div>
+        <div>
+          <div style={{fontWeight:700, fontSize:18}}>{currentUser?.name || "Citizen"}</div>
+          <div style={{fontSize:12, color:"var(--gray-400)", marginTop:2}}>{currentUser?.email}</div>
+          <span className={`role-chip ${currentUser?.role === "volunteer" ? "role-volunteer" : currentUser?.role === "government" ? "role-government" : "role-citizen"}`}>
+            {currentUser?.role || "Citizen"}
+          </span>
+        </div>
+      </div>
+
+      <div style={{display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:10, marginBottom:20}}>
+        <div className="dash-card" style={{cursor:"pointer"}} onClick={() => {}}>
+          <div style={{fontSize:24}}>📢</div>
+          <div className="dash-card-number" style={{color:"var(--saffron)", fontSize:24}}>{myIssues.length}</div>
+          <div className="dash-card-label">My Reports</div>
+        </div>
+        <div className="dash-card">
+          <div style={{fontSize:24}}>✅</div>
+          <div className="dash-card-number" style={{color:"var(--green)", fontSize:24}}>{myIssues.filter(i=>["completed","verified"].includes(i.status)).length}</div>
+          <div className="dash-card-label">Resolved</div>
+        </div>
+        <div className="dash-card">
+          <div style={{fontSize:24}}>👍</div>
+          <div className="dash-card-number" style={{color:"var(--blue)", fontSize:24}}>{voted.length}</div>
+          <div className="dash-card-label">Voted</div>
+        </div>
+      </div>
+
+      <div className="section-title">📋 My Reported Issues</div>
+      {myIssues.length === 0 ? (
+        <div className="empty-state">
+          <div className="emoji">📢</div>
+          <h3>No issues reported yet</h3>
+          <p>Be a civic hero! Report any issue you see in your community.</p>
+          <button className="btn btn-primary" style={{marginTop:12}} onClick={() => onNav("report")}>Report an Issue</button>
+        </div>
+      ) : myIssues.map(issue => (
+        <IssueCard key={issue.id} issue={issue} onNav={onNav} compact />
+      ))}
+    </div>
+  );
+}
+
+// ─── LOGIN PAGE ──────────────────────────────────────────────────────────────
+function LoginPage({ onLogin, onNav }) {
+  const [method, setMethod] = useState("email");
+  const [form, setForm] = useState({ email:"", password:"", phone:"", otp:"" });
+  const [otpSent, setOtpSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showPass, setShowPass] = useState(false);
+
+  const sendOtp = () => { setOtpSent(true); };
+
+  const handleLogin = () => {
+    setLoading(true);
+    setTimeout(() => {
+      onLogin({ id: "u1", name: "Priya Sharma", email: form.email || "priya@example.com", role: "citizen", phone: form.phone || "9876543210" });
+      setLoading(false);
+    }, 1000);
+  };
+
+  return (
+    <div className="fade-in auth-container">
+      <div className="auth-logo">🏛️</div>
+      <h2 style={{textAlign:"center", fontSize:24, fontWeight:800, marginBottom:4}}>Welcome Back</h2>
+      <p style={{textAlign:"center", color:"var(--gray-400)", fontSize:13, marginBottom:24}}>Login to StreetSolve</p>
+
+      {/* Social login */}
+      <button className="social-btn" onClick={() => { onLogin({ id:"g1", name:"Google User", email:"google@example.com", role:"citizen" }); }}>
+        <span style={{fontSize:18}}>🔵</span> Continue with Google
+      </button>
+
+      <div className="divider">or</div>
+
+      {/* Method tabs */}
+      <div className="tabs" style={{marginBottom:16}}>
+        <button className={`tab ${method==="email"?"active":""}`} onClick={() => setMethod("email")}>📧 Email</button>
+        <button className={`tab ${method==="phone"?"active":""}`} onClick={() => setMethod("phone")}>📱 Phone</button>
+        <button className={`tab ${method==="govid"?"active":""}`} onClick={() => setMethod("govid")}>🪪 Gov ID</button>
+      </div>
+
+      {method === "email" && (
+        <>
+          <div className="form-group">
+            <label className="form-label">Email Address</label>
+            <div className="input-group">
+              <span className="input-icon">📧</span>
+              <input className="form-input" type="email" placeholder="you@example.com" value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))} />
+            </div>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Password</label>
+            <div className="input-group">
+              <span className="input-icon">🔒</span>
+              <input className="form-input" type={showPass?"text":"password"} placeholder="••••••••" value={form.password} onChange={e => setForm(f => ({...f, password: e.target.value}))} />
+            </div>
+            <div style={{textAlign:"right", marginTop:4}}>
+              <span style={{fontSize:12, color:"var(--saffron)", cursor:"pointer"}} onClick={() => setShowPass(!showPass)}>{showPass?"Hide":"Show"} Password</span>
+            </div>
+          </div>
+        </>
+      )}
+
+      {method === "phone" && (
+        <>
+          <div className="form-group">
+            <label className="form-label">Phone Number</label>
+            <div className="input-group">
+              <span className="input-icon">📱</span>
+              <input className="form-input" type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={e => setForm(f => ({...f, phone: e.target.value}))} />
+            </div>
+          </div>
+          {!otpSent ? (
+            <button className="btn btn-outline btn-full" style={{marginBottom:16}} onClick={sendOtp}>📨 Send OTP</button>
+          ) : (
+            <div className="form-group">
+              <label className="form-label">Enter OTP</label>
+              <input className="form-input" placeholder="6-digit OTP" maxLength={6} value={form.otp} onChange={e => setForm(f => ({...f, otp: e.target.value}))} style={{textAlign:"center", letterSpacing:8, fontSize:20}} />
+              <div style={{fontSize:12, color:"var(--gray-400)", marginTop:4, textAlign:"center"}}>Demo OTP: 123456</div>
+            </div>
+          )}
+        </>
+      )}
+
+      {method === "govid" && (
+        <>
+          <div className="form-group">
+            <label className="form-label">ID Type</label>
+            <select className="form-select">
+              <option>Aadhaar Number</option>
+              <option>Voter ID</option>
+              <option>PAN Card</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label className="form-label">ID Number</label>
+            <input className="form-input" placeholder="Enter your ID number" />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Registered Phone</label>
+            <div style={{display:"flex", gap:8}}>
+              <input className="form-input" style={{flex:1}} placeholder="Linked phone number" />
+              <button className="btn btn-outline btn-sm" onClick={sendOtp}>Send OTP</button>
+            </div>
+          </div>
+          {otpSent && (
+            <div className="form-group">
+              <label className="form-label">Enter OTP</label>
+              <input className="form-input" placeholder="6-digit OTP" maxLength={6} style={{textAlign:"center", letterSpacing:8, fontSize:20}} />
+            </div>
+          )}
+        </>
+      )}
+
+      <button className="btn btn-primary btn-full btn-lg" disabled={loading} onClick={handleLogin}>
+        {loading ? <><div className="spinner" style={{width:18,height:18,borderWidth:2}}></div> Logging in...</> : "Login →"}
+      </button>
+
+      <div style={{textAlign:"center", marginTop:16, fontSize:13}}>
+        <span style={{color:"var(--gray-400)"}}>Don't have an account? </span>
+        <span style={{color:"var(--saffron)", fontWeight:600, cursor:"pointer"}} onClick={() => onNav("register")}>Register Free</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── REGISTER PAGE ───────────────────────────────────────────────────────────
+function RegisterPage({ onLogin, onNav }) {
+  const [step, setStep] = useState(1);
+  const [form, setForm] = useState({ name:"", email:"", phone:"", role:"citizen", city:"", state:"", pincode:"", govId:"" });
+  const [loading, setLoading] = useState(false);
+
+  const handleRegister = () => {
+    setLoading(true);
+    setTimeout(() => {
+      onLogin({ id: "new1", name: form.name || "New User", email: form.email, role: form.role, phone: form.phone });
+      setLoading(false);
+    }, 1200);
+  };
+
+  const ROLES = [
+    { id:"citizen", icon:"🏘️", label:"Citizen", desc:"Report and track issues" },
+    { id:"volunteer", icon:"🤝", label:"Volunteer", desc:"Help resolve issues" },
+    { id:"ngo", icon:"🌱", label:"NGO", desc:"Organization working for community" },
+    { id:"government", icon:"🏛️", label:"Government Body", desc:"Municipal/Gram Panchayat official" }
+  ];
+
+  return (
+    <div className="fade-in auth-container">
+      <div className="auth-logo">🏛️</div>
+      <h2 style={{textAlign:"center", fontSize:22, fontWeight:800, marginBottom:4}}>Join StreetSolve</h2>
+      <p style={{textAlign:"center", color:"var(--gray-400)", fontSize:12, marginBottom:20}}>Step {step} of 3</p>
+
+      {/* Progress */}
+      <div className="progress-bar" style={{height:4, marginBottom:24}}>
+        <div className="progress-fill" style={{width: (step/3*100)+"%", background:"var(--saffron)"}}></div>
+      </div>
+
+      {step === 1 && (
+        <div>
+          <div style={{fontWeight:700, fontSize:16, marginBottom:12}}>Choose Your Role</div>
+          {ROLES.map(r => (
+            <div key={r.id} onClick={() => setForm(f => ({...f, role: r.id}))} style={{display:"flex", gap:12, alignItems:"center", padding:"14px 16px", borderRadius:12, border:`2px solid ${form.role===r.id?"var(--saffron)":"var(--gray-200)"}`, marginBottom:10, cursor:"pointer", background: form.role===r.id ? "rgba(255,107,43,0.05)" : "var(--white)", transition:"all 0.2s"}}>
+              <div style={{fontSize:28}}>{r.icon}</div>
+              <div>
+                <div style={{fontWeight:700, fontSize:14}}>{r.label}</div>
+                <div style={{fontSize:12, color:"var(--gray-400)", marginTop:2}}>{r.desc}</div>
+              </div>
+              {form.role === r.id && <div style={{marginLeft:"auto", color:"var(--saffron)", fontSize:20}}>✓</div>}
+            </div>
+          ))}
+          <button className="btn btn-primary btn-full" style={{marginTop:8}} onClick={() => setStep(2)}>Continue →</button>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div>
+          <div style={{fontWeight:700, fontSize:16, marginBottom:16}}>Personal Details</div>
+          <div className="form-group">
+            <label className="form-label">Full Name <span>*</span></label>
+            <div className="input-group">
+              <span className="input-icon">👤</span>
+              <input className="form-input" placeholder="Your full name" value={form.name} onChange={e => setForm(f => ({...f, name: e.target.value}))} />
+            </div>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Phone Number <span>*</span></label>
+            <div className="input-group">
+              <span className="input-icon">📱</span>
+              <input className="form-input" type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={e => setForm(f => ({...f, phone: e.target.value}))} />
+            </div>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Email Address</label>
+            <div className="input-group">
+              <span className="input-icon">📧</span>
+              <input className="form-input" type="email" placeholder="you@example.com" value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))} />
+            </div>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Government ID (Optional)</label>
+            <input className="form-input" placeholder="Aadhaar / Voter ID / PAN" value={form.govId} onChange={e => setForm(f => ({...f, govId: e.target.value}))} />
+          </div>
+          <div style={{display:"flex", gap:10}}>
+            <button className="btn btn-ghost" onClick={() => setStep(1)}>← Back</button>
+            <button className="btn btn-primary" style={{flex:1}} onClick={() => setStep(3)}>Continue →</button>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div>
+          <div style={{fontWeight:700, fontSize:16, marginBottom:16}}>Location Details</div>
+          <div className="form-group">
+            <label className="form-label">City <span>*</span></label>
+            <input className="form-input" placeholder="e.g. Hyderabad" value={form.city} onChange={e => setForm(f => ({...f, city: e.target.value}))} />
+          </div>
+          <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:10}}>
+            <div className="form-group">
+              <label className="form-label">State</label>
+              <input className="form-input" placeholder="e.g. Telangana" value={form.state} onChange={e => setForm(f => ({...f, state: e.target.value}))} />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Pincode</label>
+              <input className="form-input" placeholder="500001" value={form.pincode} onChange={e => setForm(f => ({...f, pincode: e.target.value}))} />
+            </div>
+          </div>
+          <div style={{background:"var(--gray-100)", borderRadius:10, padding:"10px 12px", fontSize:12, color:"var(--gray-600)", marginBottom:16}}>
+            📍 Your location will be used to auto-detect nearby Municipal Corporation or Gram Panchayat
+          </div>
+          <button className="btn btn-primary btn-full" onClick={() => setForm(f => ({...f, city: f.city || "Hyderabad (GPS detected)"}))} style={{marginBottom:10}}>
+            📍 Detect Location Automatically
+          </button>
+          <div style={{display:"flex", gap:10, marginTop:4}}>
+            <button className="btn btn-ghost" onClick={() => setStep(2)}>← Back</button>
+            <button className="btn btn-primary" style={{flex:1}} disabled={loading} onClick={handleRegister}>
+              {loading ? <><div className="spinner" style={{width:16,height:16,borderWidth:2}}></div> Creating account...</> : "🚀 Create Account"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div style={{textAlign:"center", marginTop:16, fontSize:13}}>
+        <span style={{color:"var(--gray-400)"}}>Already have an account? </span>
+        <span style={{color:"var(--saffron)", fontWeight:600, cursor:"pointer"}} onClick={() => onNav("login")}>Login</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── FEEDBACK MODAL ──────────────────────────────────────────────────────────
+function FeedbackModal({ issue, onClose, onSubmit }) {
+  const [selected, setSelected] = useState(null);
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-handle"></div>
+        <div style={{textAlign:"center", marginBottom:20}}>
+          <div style={{fontSize:40, marginBottom:8}}>⭐</div>
+          <div style={{fontWeight:800, fontSize:18}}>Rate the Resolution</div>
+          <div style={{fontSize:13, color:"var(--gray-400)", marginTop:4}}>Is the issue resolved satisfactorily?</div>
+          <div style={{fontSize:13, fontWeight:600, color:"var(--gray-700)", marginTop:8, background:"var(--gray-100)", borderRadius:8, padding:"8px 12px"}}>{issue?.title}</div>
+        </div>
+        <div className={`feedback-option yes ${selected==="yes"?"selected":""}`} onClick={() => setSelected("yes")}>
+          <span style={{fontSize:24}}>👍</span> Yes, it's resolved!
+        </div>
+        <div className={`feedback-option no ${selected==="no"?"selected":""}`} onClick={() => setSelected("no")}>
+          <span style={{fontSize:24}}>👎</span> No, issue still exists
+        </div>
+        {selected === "no" && (
+          <div style={{background:"#FEF2F2", border:"1px solid #FECACA", borderRadius:10, padding:"10px 12px", fontSize:12, color:"#991B1B", marginBottom:10}}>
+            ⚠️ If satisfaction drops below 70%, the issue will be automatically reopened for resolution.
+          </div>
+        )}
+        <button className={`btn btn-full btn-lg ${selected?"btn-primary":"btn-ghost"}`} disabled={!selected} onClick={() => selected && onSubmit(issue.id, selected)}>
+          Submit Feedback
+        </button>
+        <button className="btn btn-ghost btn-full" style={{marginTop:8}} onClick={onClose}>Maybe Later</button>
+      </div>
+    </div>
+  );
+}
+
+// ─── MAIN APP ────────────────────────────────────────────────────────────────
+function App() {
+  const [page, setPage] = useState("home");
+  const [user, setUser] = useState(null);
+  const [issues, setIssues] = useState(INITIAL_ISSUES);
+  const [toast, setToast] = useState(null);
+  const [feedbackIssue, setFeedbackIssue] = useState(null);
+  const [issueId, setIssueId] = useState(null);
+
+  const showToast = (msg) => { setToast(msg); };
+
+  const navigate = useCallback((p) => {
+    if (p.startsWith("issue-")) {
+      setIssueId(parseInt(p.split("-")[1]));
+      setPage("issue-detail");
+    } else {
+      setPage(p);
+    }
+    window.scrollTo(0, 0);
+  }, []);
+
+  const handleLogin = (userData) => {
+    setUser(userData);
+    setPage("home");
+    showToast("Welcome back, " + userData.name + "! 🎉");
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setPage("home");
+    showToast("Logged out successfully");
+  };
+
+  const handleVote = (id) => {
+    if (!user) { navigate("login"); return; }
+    setIssues(prev => prev.map(i => {
+      if (i.id !== id) return i;
+      const hasVoted = i.votedBy.includes(user.id);
+      return { ...i, votes: hasVoted ? i.votes - 1 : i.votes + 1, votedBy: hasVoted ? i.votedBy.filter(v => v !== user.id) : [...i.votedBy, user.id] };
+    }));
+  };
+
+  const handleComment = (id, text) => {
+    if (!user) return;
+    setIssues(prev => prev.map(i => i.id !== id ? i : {
+      ...i, comments: [...i.comments, { id: Date.now(), author: user.name, text, time: "Just now", avatar: user.name[0] }]
+    }));
+  };
+
+  const handleSubmitIssue = (form) => {
+    const cat = CATEGORIES.find(c => c.id === form.category);
+    const newIssue = {
+      id: issues.length + 1,
+      title: form.title,
+      description: form.description,
+      category: form.category,
+      department: cat?.dept || "General",
+      status: "reported",
+      image: null,
+      location: { lat: 17.38, lng: 78.48, address: form.location || "Hyderabad" },
+      votes: 0,
+      votedBy: [],
+      comments: [],
+      reportedBy: user?.name || "Anonymous",
+      reportedAt: new Date().toISOString().split("T")[0],
+      volunteer: null,
+      satisfactionScore: null,
+      feedback: { yes: 0, no: 0 },
+      mapPos: { x: Math.random() * 80 + 5, y: Math.random() * 70 + 5 }
+    };
+    setIssues(prev => [newIssue, ...prev]);
+    showToast("🎉 Issue reported! Routed to " + (cat?.dept || "department"));
+    navigate("issues");
+  };
+
+  const handleTakeIssue = (id) => {
+    if (!user) return;
+    setIssues(prev => prev.map(i => i.id !== id ? i : { ...i, volunteer: user.name, status: "inprogress" }));
+    showToast("✅ You've taken up this issue. Good luck!");
+  };
+
+  const handleUpdateStatus = (id, newStatus) => {
+    setIssues(prev => prev.map(i => i.id !== id ? i : { ...i, status: newStatus }));
+    showToast("Status updated to: " + STATUS_LABELS[newStatus]);
+  };
+
+  const handleShowFeedback = (id) => {
+    setFeedbackIssue(issues.find(i => i.id === id));
+  };
+
+  const handleFeedbackSubmit = (id, choice) => {
+    setIssues(prev => prev.map(i => {
+      if (i.id !== id) return i;
+      const yes = i.feedback.yes + (choice === "yes" ? 1 : 0);
+      const no = i.feedback.no + (choice === "no" ? 1 : 0);
+      const total = yes + no;
+      const score = Math.round((yes / total) * 100);
+      const newStatus = score < 70 ? "reopened" : i.status;
+      return { ...i, feedback: { yes, no }, satisfactionScore: score, status: newStatus };
+    }));
+    const score = (() => {
+      const issue = issues.find(i => i.id === id);
+      const yes = issue.feedback.yes + (choice === "yes" ? 1 : 0);
+      const no = issue.feedback.no + (choice === "no" ? 1 : 0);
+      return Math.round((yes / (yes + no)) * 100);
+    })();
+    if (score < 70) {
+      showToast("⚠️ Low satisfaction (" + score + "%). Issue has been reopened automatically.");
+    } else {
+      showToast("✅ Thank you for your feedback! Satisfaction: " + score + "%");
+    }
+    setFeedbackIssue(null);
+  };
+
+  const currentIssue = issues.find(i => i.id === issueId);
+
+  const renderPage = () => {
+    if (page === "home") return <HomePage user={user} issues={issues} onNav={navigate} onShowFeedback={handleShowFeedback} />;
+    if (page === "issues") return <IssuesForum issues={issues} currentUser={user} onVote={handleVote} onNav={navigate} onShowFeedback={handleShowFeedback} />;
+    if (page === "report") return <ReportPage currentUser={user} onSubmit={handleSubmitIssue} onNav={navigate} />;
+    if (page === "map") return <MapPage issues={issues} />;
+    if (page === "login") return <LoginPage onLogin={handleLogin} onNav={navigate} />;
+    if (page === "register") return <RegisterPage onLogin={handleLogin} onNav={navigate} />;
+    if (page === "issue-detail" && currentIssue) return (
+      <IssueDetail issue={currentIssue} currentUser={user} onVote={handleVote} onComment={handleComment} onTakeIssue={handleTakeIssue} onUpdateStatus={handleUpdateStatus} onBack={() => navigate("issues")} onShowFeedback={handleShowFeedback} />
+    );
+    if (page === "voldashboard") return <VolunteerDashboard issues={issues} currentUser={user} onTakeIssue={handleTakeIssue} onUpdateStatus={handleUpdateStatus} onNav={navigate} />;
+    if (page === "govdashboard") return <GovDashboard issues={issues} onUpdateStatus={handleUpdateStatus} onNav={navigate} />;
+    if (page === "dashboard") return user ? <CitizenDashboard issues={issues} currentUser={user} onNav={navigate} /> : <LoginPage onLogin={handleLogin} onNav={navigate} />;
+    return <HomePage user={user} issues={issues} onNav={navigate} onShowFeedback={handleShowFeedback} />;
+  };
+
+  return (
+    <div className="app-container">
+      <Navbar user={user} onLogin={() => navigate("login")} onLogout={handleLogout} onNav={navigate} />
+      <div className="main-content">{renderPage()}</div>
+      <BottomNav page={page} onNav={navigate} user={user} />
+      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+      {feedbackIssue && <FeedbackModal issue={feedbackIssue} onClose={() => setFeedbackIssue(null)} onSubmit={handleFeedbackSubmit} />}
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+</body>
+</html>
